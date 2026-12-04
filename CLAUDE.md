@@ -45,6 +45,7 @@ This repo is PUBLIC. Everything in it, data included, is world-readable.
 - Lead with the outcome. State what you did NOT verify. Point to a file path for long output.
 
 ## Next step
-- Waiting on the owner: commit and push of BL-54 (code, docs, entry backfill up to scout-raw-data ec21d939).
-- After that, each needs its own owner go: the first dispatch of `ingest.yml` (go-live, writes `golive.json`), an hourly trigger (cron-job.org or schedule), the outcome backfill for Nov 3 on.
+- BL-54 build committed as 641778e2 (code, docs, entry backfill up to scout-raw-data ec21d939); marks store both sides' prices (this commit). Not live yet.
+- Each still needs its own owner go: go-live (the first dispatch of `ingest.yml`, writes `golive.json`, needs Actions write permission), the hourly trigger (cron-job.org or schedule), the outcome backfill for Nov 3 on.
+- After go-live, chat counts single-pool calls per run in the first day (dead pools missing from multi-pool replies) before any change to that path.
 - Checks 6 and 7 of the spec need 14 days after go-live.

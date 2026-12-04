@@ -210,6 +210,7 @@ def mark_row(sig, mark, due, observed, status, window_h, attrs):
         "quote_status": status,
         "trade_window_h": window_h,
         "price_usd": a.get("base_token_price_usd"),
+        "quote_token_price_usd": a.get("quote_token_price_usd"),
         "reserve_usd": a.get("reserve_in_usd"),
         "volume_usd_h1": vol.get("h1"),
         "volume_usd_h24": vol.get("h24"),

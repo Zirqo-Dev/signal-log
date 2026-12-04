@@ -19,12 +19,15 @@ def sig(n, group=None, day_offset=0, knowable=KNOW):
             "run_ts": oc.fmt_ts(k - timedelta(seconds=101)), "knowable_ts": oc.fmt_ts(k)}
 
 
-def attrs(pool, h1=(1, 1), h6=(2, 2), h24=(5, 5), price="0.5"):
+def attrs(pool, h1=(1, 1), h6=(2, 2), h24=(5, 5), price="0.5", quote_price=None):
     def w(b, s):
         return {"buys": b, "sells": s, "buyers": b, "sellers": s, "unique_traders": b + s}
-    return {"address": pool, "base_token_price_usd": price, "reserve_in_usd": "100",
-            "volume_usd": {"h1": "1", "h24": "9"},
-            "transactions": {"h1": w(*h1), "h6": w(*h6), "h24": w(*h24)}}
+    a = {"address": pool, "base_token_price_usd": price, "reserve_in_usd": "100",
+         "volume_usd": {"h1": "1", "h24": "9"},
+         "transactions": {"h1": w(*h1), "h6": w(*h6), "h24": w(*h24)}}
+    if quote_price is not None:
+        a["quote_token_price_usd"] = quote_price
+    return a
 
 
 class FakeAPI:
@@ -122,10 +125,35 @@ class Windows(unittest.TestCase):
         self.assertEqual([r["mark"] for r in rows], list(oc.MARK_ORDER))
         for r in rows:
             self.assertIn(r["trade_window_h"], (1, 6, 24))
-            for k in ("due_ts", "observed_ts", "price_usd", "reserve_usd", "volume_usd_h1",
-                      "volume_usd_h24", "tx_h1", "tx_h24"):
+            for k in ("due_ts", "observed_ts", "price_usd", "quote_token_price_usd", "reserve_usd",
+                      "volume_usd_h1", "volume_usd_h24", "tx_h1", "tx_h24"):
                 self.assertIn(k, r)
+            self.assertIsNone(r["quote_token_price_usd"])   # absent in the reply -> null
             self.assertEqual(set(r["tx_h1"]), {"buys", "sells", "buyers", "sellers"})
+
+
+class BothSidesPrices(unittest.TestCase):
+    """Owner, 2026-12-04: every mark row stores both sides' prices from the same reply."""
+
+    def _rows(self, a, s):
+        api = FakeAPI(pools={s["pool"]: a})
+        return oc.run_marks(client(api), [s], [], KNOW + timedelta(days=15), NOEMB, GO, False)
+
+    def test_normal_pool_token_is_base(self):
+        s = sig(1)   # TOKEN/WETH: the token's price is the base side
+        rows = self._rows(attrs(s["pool"], price="0.0123", quote_price="3500.1"), s)
+        self.assertEqual([r["mark"] for r in rows], list(oc.MARK_ORDER))
+        for r in rows:
+            self.assertEqual(r["price_usd"], "0.0123")
+            self.assertEqual(r["quote_token_price_usd"], "3500.1")
+
+    def test_weth_base_pool_token_is_quote(self):
+        s = sig(2)   # WETH/TOKEN: base is the quote asset, the token's price is the quote side
+        rows = self._rows(attrs(s["pool"], price="3500.1", quote_price="0.0123"), s)
+        self.assertEqual([r["mark"] for r in rows], list(oc.MARK_ORDER))
+        for r in rows:
+            self.assertEqual(r["price_usd"], "3500.1")
+            self.assertEqual(r["quote_token_price_usd"], "0.0123")
 
 
 class Statuses(unittest.TestCase):

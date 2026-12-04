@@ -15,3 +15,6 @@ with the owner's approval and a line here.
   copy sha256 5a70f03d95f06e46936a9dd23eb6e13119362821a1d313636800275b0ba96dba).
 - 2026-12-04: `embargo.json` (2026-10-21 .. 2026-11-02) and an empty
   `ledger_hashes.txt` added.
+- 2026-12-04: mark rows (m0 and every mark) also store `quote_token_price_usd`
+  from the same reply (null when absent). Outcomes only; entry rows and
+  `ingest.py` unchanged, `ingest_version` unchanged.

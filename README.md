@@ -103,7 +103,8 @@ compares rows, not bytes.
 Never written into entry rows. Marks at +1 h, +6 h, +24 h, +3 d, +7 d and
 +14 d after knowable_ts, plus m0 at ingest, via the multi-pool endpoint
 (30 pools a call). Each mark row: `due_ts`, `observed_ts`, `quote_status`
-(ok / no_trade / fetch_error / pool_gone), `trade_window_h`, price, reserve,
+(ok / no_trade / fetch_error / pool_gone), `trade_window_h`, `price_usd` (base) and
+`quote_token_price_usd` (quote) from the same reply, reserve,
 volume and trade counts. Paths for new_hash + late_list: 5-minute candles at
 +3 d, hourly candles at +7 d and +14 d, each with its own status. Keyless
 `https://api.geckoterminal.com/api/v2`, 5 calls a minute, back-off on 429.

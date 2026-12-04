@@ -98,3 +98,10 @@ a8feefc666b11bc6e0c8dd316cef58613c6915ebd8b76c996860aac114479037) and
   (first sighting would no longer be certain).
 - Marks: a fetch_error row is kept and the mark retried, up to 3 attempts.
   Paths: status ok, empty (no candles), pool_gone (404) or fetch_error.
+
+## 2026-12-04: marks store both sides' prices (owner)
+
+- Every mark row (m0 included) stores `price_usd` (base) and
+  `quote_token_price_usd` (quote, null when absent) from the same reply;
+  tests value the non-quote token's side (the quote side when the base is a
+  quote asset, e.g. WETH/TOKEN).
