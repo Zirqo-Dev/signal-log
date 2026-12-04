@@ -1,0 +1,17 @@
+# Changes
+
+Dated record of what this repo logs and how. Changes to entry rules move only
+with the owner's approval and a line here.
+
+- 2026-12-04: BL-54, Signal Log Spec v1 (approved by the owner 2026-12-04).
+  Entries for the Base lane from scout-raw-data run files; outcome and path
+  code (not run on real data); `ingest.yml`, workflow_dispatch only.
+- 2026-12-04: entry backfill over every scout-raw-data run file from
+  2026-10-21 up to scout-raw-data commit
+  ec21d93919729f9ed96aaf726d8ecb814f7ad4e0, 0 API calls. Practice data only
+  (evidence rule). Asset rules frozen from baseline-desk core/verify.py at
+  44ac80da84d191d077be8ddd365c3e02957939a4 (source sha256
+  a8feefc666b11bc6e0c8dd316cef58613c6915ebd8b76c996860aac114479037; trimmed
+  copy sha256 5a70f03d95f06e46936a9dd23eb6e13119362821a1d313636800275b0ba96dba).
+- 2026-12-04: `embargo.json` (2026-10-21 .. 2026-11-02) and an empty
+  `ledger_hashes.txt` added.

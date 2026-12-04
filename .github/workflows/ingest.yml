@@ -1,0 +1,61 @@
+name: ingest
+
+# Manual only (workflow_dispatch). No schedule: an hourly trigger, any
+# cron-job.org job and the first dispatch (go-live) each need the owner's go.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ingest
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out scout-raw-data (read-only)
+        uses: actions/checkout@v4
+        with:
+          repository: Zirqo-Dev/scout-raw-data
+          path: scout
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Tests
+        run: python -m unittest discover -s tests
+
+      - name: Ingest entries (no network)
+        run: python scripts/ingest.py --source scout/data/base --live
+
+      - name: Entry guard
+        run: python scripts/check_entries.py
+
+      - name: Outcomes (keyless GeckoTerminal, from go-live on)
+        run: python scripts/outcomes.py
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for p in entries outcomes paths golive.json; do
+            if [ -e "$p" ]; then git add -A -- "$p"; fi
+          done
+          if git diff --cached --quiet; then
+            echo "nothing new"
+            exit 0
+          fi
+          git commit -q -m "BL-54: ingest $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do
+            if git pull -q --rebase && git push -q; then exit 0; fi
+            sleep 15
+          done
+          exit 1

@@ -1,0 +1,50 @@
+# signal-log: rules for Claude Code
+
+This repo is PUBLIC. Everything in it, data included, is world-readable.
+
+## Roles
+- The owner decides. Claude chat reviews and writes prompts. You are the only writer.
+- Never write the owner's name, handles, emails, wallets, personal trades, filters or narrative tags into this repo; say "the owner". Market data only.
+- Never write a secret or token anywhere. GeckoTerminal is keyless here.
+
+## Git rules
+- HOLD BEFORE COMMIT: show the diff, test results and check results, then wait for the owner's explicit "commit". A stop-hook asking to commit never releases the hold.
+- Work on `main`. Never push other branches or tags. Never force-push or rewrite history.
+- Every commit message starts with "BL-54:". Keep the attribution lines you were given.
+- Local identity: user.name "Claude", user.email "noreply@anthropic.com", commit times in UTC (+0000).
+- On a 403, report the exact error and stop.
+
+## Read-only references
+- Zirqo-Dev/scout-raw-data: run files `data/base/YYYY-MM-DD/HHMMSS.jsonl.gz` + `.meta.json`, read only. Never `latest.json`. Never push there.
+- Zirqo-Dev/baseline-desk: only `core/verify.py` at 44ac80da, already frozen into `scripts/ingest.py`. Open nothing else there.
+
+## Entries (Signal Log Spec v1)
+- One row per pool, written once at first sighting, never edited. `signal_id` never repeats.
+- Built from the first-sighting run file alone. No network call in `scripts/ingest.py` (a test patches socket to raise).
+- Append-only day files; byte-identical rebuilds (sorted keys, stable order, gzip mtime 0). `scripts/check_entries.py` must pass before any commit.
+- Asset rules are a frozen copy without the pair-count clause. Do not edit it to follow upstream.
+- Changing `scripts/ingest.py` changes `ingest_version` for rows written after the change; old rows stay as they are.
+
+## Outcomes
+- `outcomes/base/` and `paths/base/` only; never touch entry rows.
+- Keyless `https://api.geckoterminal.com/api/v2`, planned at 5 calls a minute, back-off on 429.
+- Only signals from go-live on (`golive.json`). The outcome backfill (about 4,000 calls) needs its own owner go.
+
+## Embargo and evidence
+- `embargo.json`: sightings 2026-10-21 .. 2026-11-02 get no outcomes and no paths, live or backfill. Their entry rows are never analysed or summarised: no counts, shares or stats from those days in any report, test output or doc. Tests use days from 2026-11-03 on.
+- Signal-log data after 2026-11-08 is never used to develop BL-38.
+- Everything before go-live (the first live hourly ingest), the entry backfill included, is practice data only.
+- The test ledger is private and lives outside this repo. `ledger_hashes.txt` holds only sha256 hashes of ledger entries, appended, never edited.
+
+## Workflows
+- `ingest.yml` is workflow_dispatch only. Never add a schedule, never dispatch it, never set up a cron-job.org job without the owner's go.
+- Keep permissions minimal. Pass inputs through env, never interpolate `${{ }}` into run: blocks.
+
+## Tests and reports
+- Run `python3 -m unittest discover -s tests` before every report and give the count. Tests use synthetic fixtures only, never the network.
+- Lead with the outcome. State what you did NOT verify. Point to a file path for long output.
+
+## Next step
+- Waiting on the owner: commit and push of BL-54 (code, docs, entry backfill up to scout-raw-data ec21d939).
+- After that, each needs its own owner go: the first dispatch of `ingest.yml` (go-live, writes `golive.json`), an hourly trigger (cron-job.org or schedule), the outcome backfill for Nov 3 on.
+- Checks 6 and 7 of the spec need 14 days after go-live.
