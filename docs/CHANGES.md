@@ -18,3 +18,4 @@ with the owner's approval and a line here.
 - 2026-12-04: mark rows (m0 and every mark) also store `quote_token_price_usd`
   from the same reply (null when absent). Outcomes only; entry rows and
   `ingest.py` unchanged, `ingest_version` unchanged.
+- 2026-12-04: go-live at 19:25:27Z (golive.json, bot commit f5b080e); outcomes from then on; hourly ingest by cron-job.org workflow_dispatch at :40 UTC from 20:40Z (DECISIONS).

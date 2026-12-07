@@ -45,7 +45,7 @@ This repo is PUBLIC. Everything in it, data included, is world-readable.
 - Lead with the outcome. State what you did NOT verify. Point to a file path for long output.
 
 ## Next step
-- BL-54 build committed as 641778e2 (code, docs, entry backfill up to scout-raw-data ec21d939); marks store both sides' prices (this commit). Not live yet.
-- Each still needs its own owner go: go-live (the first dispatch of `ingest.yml`, writes `golive.json`, needs Actions write permission), the hourly trigger (cron-job.org or schedule), the outcome backfill for Nov 3 on.
-- After go-live, chat counts single-pool calls per run in the first day (dead pools missing from multi-pool replies) before any change to that path.
-- Checks 6 and 7 of the spec need 14 days after go-live.
+- Live since 2026-12-04 19:25:27Z (golive.json, bot commit f5b080e); hourly by cron-job.org at :40 UTC (DECISIONS 2026-12-04).
+- First-days check (chat, 2026-12-07, at c4bca5e): 67 of 68 hourly runs (2026-12-05 16Z missing, cause unverified); all 20,491 due marks within 2 h, each with a quote_status; 0 pool_gone and 0 fetch_error rows, so 0 single-pool calls; no change to that path.
+- Checks 6 and 7 of the spec count from go-live, about 2026-12-18.
+- The outcome backfill is decided at the 2026-12-18 revisit with BL-55 (DECISIONS 2026-12-07). Nothing else runs without the owner's go.

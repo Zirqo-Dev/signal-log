@@ -105,3 +105,12 @@ a8feefc666b11bc6e0c8dd316cef58613c6915ebd8b76c996860aac114479037) and
   `quote_token_price_usd` (quote, null when absent) from the same reply;
   tests value the non-quote token's side (the quote side when the base is a
   quote asset, e.g. WETH/TOKEN).
+
+## 2026-12-04: go-live (owner)
+The owner set the repo's Actions permission to read and write and dispatched ingest.yml once. Bot commit f5b080e wrote golive.json: go_live_ts 2026-12-04T19:25:27+00:00 (first live run 192527); the 182525 run file was caught up before it as practice data. The evidence clock starts at go_live_ts.
+
+## 2026-12-04: hourly trigger by cron-job.org (owner)
+A cron-job.org job "signal-log ingest" POSTs workflow_dispatch {"ref":"main"} at minute 40 of every hour UTC (first scheduled run 2026-12-04 20:40Z). ingest.yml itself stays workflow_dispatch only; no GitHub schedule. The job uses its own fine-grained token "signal-log cron" (this repo only; Actions read and write, Metadata read), which expires 2027-03-04: renew by late February. No token value is written anywhere.
+
+## 2026-12-07: outcome backfill deferred (owner)
+The outcome backfill (about 4,000 calls) is deferred to the 2026-12-18 revisit and decided together with BL-55 (the parallel test runner). Why: a backfilled mark is fetched at run time and keeps that observed_ts, so an old signal's +1 h .. +14 d marks would all be one current snapshot; only the sampled candle paths carry history; all of it is practice data only. Rejected: running it now as built; rescoping it to candle paths first; dropping it.
