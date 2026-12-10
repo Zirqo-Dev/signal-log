@@ -50,3 +50,4 @@ This repo is PUBLIC. Everything in it, data included, is world-readable.
 - Checks 6 and 7 of the spec count from go-live, about 2026-12-18.
 - The outcome backfill is decided at the 2026-12-18 revisit with BL-55 (DECISIONS 2026-12-07). Nothing else runs without the owner's go.
 - BL-57 (2026-12-10): a missing buys or sells count in the trade window gives `tx_missing` (done, no retry), not no_trade. Mark rows observed before the BL-57 commit keep the old label; relabel from raw tx_h1/tx_h6/tx_h24 (DECISIONS 2026-12-10).
+- BL-59 (2026-12-10): two ledger hashes appended; each test's registration time R is the first bot ingest commit on main after the BL-59 commit.

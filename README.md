@@ -38,7 +38,7 @@ The test ledger is private and lives outside this repo. When a test is
 registered, the sha256 of its ledger entry (the entry's exact bytes) is
 appended here as one lower-case hex line. This proves when a test was
 registered and that it has not changed, without publishing the test. The
-file is append-only. It is empty: no test is registered yet.
+file is append-only. Each line is one registered test, in the order registered.
 
 ## Embargo
 
