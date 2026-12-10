@@ -19,3 +19,4 @@ with the owner's approval and a line here.
   from the same reply (null when absent). Outcomes only; entry rows and
   `ingest.py` unchanged, `ingest_version` unchanged.
 - 2026-12-04: go-live at 19:25:27Z (golive.json, bot commit f5b080e); outcomes from then on; hourly ingest by cron-job.org workflow_dispatch at :40 UTC from 20:40Z (DECISIONS).
+- 2026-12-10: BL-57, mark `quote_status` tx_missing when buys or sells in the trade window is absent or null; no_trade only when both are present and 0 (DECISIONS). Rows observed before this commit are not relabelled; relabel from raw `tx_h1` / `tx_h6` / `tx_h24`. Outcomes only; entry rows and `ingest.py` unchanged, `ingest_version` unchanged.

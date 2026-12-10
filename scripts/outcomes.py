@@ -9,8 +9,10 @@ entry row.
   paths  for the sample (new_hash + late_list): 5-minute candles at +3 d,
          hourly candles at +7 d and +14 d, one fetch each with its own status
 
-Mark quote_status: ok; no_trade (zero buys and zero sells in the trade window,
-see trade_window_h); fetch_error; pool_gone. A pool missing from a multi-pool
+Mark quote_status: ok; no_trade (buys and sells in the trade window both
+present and both 0, see trade_window_h); tx_missing (buys or sells in the
+trade window absent or null, or the window block missing: unknown, not
+no_trade; done, never retried); fetch_error; pool_gone. A pool missing from a multi-pool
 reply gets a single-pool check: 404 = pool_gone, anything else = fetch_error.
 Statuses are never merged: every attempt is its own row. A mark or path is
 done once it has a row whose status is not fetch_error, or after MAX_ATTEMPTS
@@ -60,6 +62,7 @@ TX_KEYS = ("buys", "sells", "buyers", "sellers")
 
 STATUS_OK, STATUS_NO_TRADE, STATUS_FETCH_ERROR, STATUS_POOL_GONE, STATUS_EMPTY = (
     "ok", "no_trade", "fetch_error", "pool_gone", "empty")
+STATUS_TX_MISSING = "tx_missing"   # marks only; "empty" stays the paths' "no candles"
 
 
 # ------------------------------------------------------------- time, files
@@ -221,8 +224,13 @@ def mark_row(sig, mark, due, observed, status, window_h, attrs):
 
 
 def classify(attrs, window_h):
+    """tx_missing if buys or sells in the window is absent or null (a missing
+    window block included), even when the other count is positive; no_trade
+    only if both are present and 0; else ok (owner, 2026-12-10, BL-57)."""
     t = _tx(attrs, f"h{window_h}")
-    if (t["buys"] or 0) == 0 and (t["sells"] or 0) == 0:
+    if t["buys"] is None or t["sells"] is None:
+        return STATUS_TX_MISSING
+    if t["buys"] == 0 and t["sells"] == 0:
         return STATUS_NO_TRADE
     return STATUS_OK
 
@@ -241,7 +249,8 @@ def eligible(sig, embargo, go_live, backfill):
 
 
 def _state(rows, key):
-    """{(signal_id, name): (done, attempts, last non-error row)}."""
+    """{(signal_id, name): (done, attempts, last non-error row)}. Any status
+    but fetch_error (tx_missing included) makes it done: no retry."""
     st = {}
     for r in rows:
         k = (r["signal_id"], r[key])

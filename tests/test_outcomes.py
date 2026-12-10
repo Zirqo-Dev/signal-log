@@ -132,6 +132,89 @@ class Windows(unittest.TestCase):
             self.assertEqual(set(r["tx_h1"]), {"buys", "sells", "buyers", "sellers"})
 
 
+class MissingCounts(unittest.TestCase):
+    """BL-57 (owner, 2026-12-10): a missing count is unknown (tx_missing), not no_trade."""
+
+    @staticmethod
+    def _a(h1):
+        a = attrs("0x1")
+        if h1 is None:
+            del a["transactions"]["h1"]
+        else:
+            a["transactions"]["h1"] = h1
+        return a
+
+    def test_classify_missing_zero_present(self):
+        cases = [
+            ({"buys": 0, "sells": 0}, "no_trade"),
+            ({"buys": 0, "sells": 1}, "ok"),
+            ({"buys": 2, "sells": 0}, "ok"),
+            ({"buys": 3, "sells": 4}, "ok"),
+            ({"sells": 0}, "tx_missing"),                 # buys absent
+            ({"buys": 0}, "tx_missing"),                  # sells absent
+            ({"buys": None, "sells": 0}, "tx_missing"),   # buys null
+            ({"buys": 0, "sells": None}, "tx_missing"),   # sells null
+            ({"buys": 5, "sells": None}, "tx_missing"),   # even with the other count positive
+            ({"buys": None, "sells": 5}, "tx_missing"),
+            ({}, "tx_missing"),                           # empty window block
+            (None, "tx_missing"),                         # window block missing
+        ]
+        for h1, want in cases:
+            with self.subTest(h1=h1):
+                self.assertEqual(oc.classify(self._a(h1), 1), want)
+
+    def test_no_transactions_at_all_is_tx_missing(self):
+        a = attrs("0x1")
+        del a["transactions"]
+        for w in oc.TRADE_WINDOWS_H:
+            self.assertEqual(oc.classify(a, w), "tx_missing")
+        self.assertEqual(oc.classify({}, 24), "tx_missing")
+
+    def test_only_the_trade_window_counts(self):
+        a = attrs("0x1", h1=(0, 0), h6=(1, 1))
+        del a["transactions"]["h24"]
+        self.assertEqual(oc.classify(a, 1), "no_trade")
+        self.assertEqual(oc.classify(a, 6), "ok")
+        self.assertEqual(oc.classify(a, 24), "tx_missing")
+
+    def test_status_name_is_new(self):
+        self.assertEqual(oc.STATUS_TX_MISSING, "tx_missing")
+        self.assertNotIn(oc.STATUS_TX_MISSING, (oc.STATUS_OK, oc.STATUS_NO_TRADE, oc.STATUS_FETCH_ERROR,
+                                                oc.STATUS_POOL_GONE, oc.STATUS_EMPTY))
+
+    def test_run_marks_writes_tx_missing_and_keeps_raw_counts(self):
+        s = sig(1)
+        a = attrs(s["pool"])
+        a["transactions"]["h1"] = {"buys": 4, "sells": None, "buyers": 4, "sellers": None}
+        api = FakeAPI(pools={s["pool"]: a})
+        rows = oc.run_marks(client(api), [s], [], KNOW, NOEMB, GO, False)
+        self.assertEqual([(r["mark"], r["trade_window_h"], r["quote_status"]) for r in rows],
+                         [("m0", 1, "tx_missing")])
+        self.assertEqual(rows[0]["tx_h1"], {"buys": 4, "sells": None, "buyers": 4, "sellers": None})
+        self.assertEqual(rows[0]["price_usd"], "0.5")
+
+    def test_tx_missing_is_done_with_no_retry(self):
+        s = sig(1)
+        row = {"signal_id": s["signal_id"], "mark": "m0", "quote_status": "tx_missing",
+               "observed_ts": oc.fmt_ts(KNOW)}
+        self.assertEqual(oc._state([row], "mark")[(s["signal_id"], "m0")], (True, 0, row))
+        self.assertEqual(oc.due_marks([s], [row], KNOW, NOEMB, GO, False), [])
+        api = FakeAPI(pools={s["pool"]: attrs(s["pool"])})
+        self.assertEqual(oc.run_marks(client(api), [s], [row], KNOW, NOEMB, GO, False), [])
+        self.assertEqual(api.urls, [])
+
+    def test_tx_missing_mark_sets_the_next_window(self):
+        # +1 h mark after a tx_missing m0 observed at knowable_ts + 30 min: gap 31 min -> 1 h window
+        s = sig(1)
+        row = {"signal_id": s["signal_id"], "mark": "m0", "quote_status": "tx_missing",
+               "observed_ts": oc.fmt_ts(KNOW + timedelta(minutes=30))}
+        now = KNOW + timedelta(hours=1, minutes=1)
+        api = FakeAPI(pools={s["pool"]: attrs(s["pool"], h1=(0, 0))})
+        rows = oc.run_marks(client(api), [s], [row], now, NOEMB, GO, False)
+        self.assertEqual([(r["mark"], r["trade_window_h"], r["quote_status"]) for r in rows],
+                         [("1h", 1, "no_trade")])
+
+
 class BothSidesPrices(unittest.TestCase):
     """Owner, 2026-12-04: every mark row stores both sides' prices from the same reply."""
 

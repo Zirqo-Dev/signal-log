@@ -10,7 +10,7 @@ This repo is PUBLIC. Everything in it, data included, is world-readable.
 ## Git rules
 - HOLD BEFORE COMMIT: show the diff, test results and check results, then wait for the owner's explicit "commit". A stop-hook asking to commit never releases the hold.
 - Work on `main`. Never push other branches or tags. Never force-push or rewrite history.
-- Every commit message starts with "BL-54:". Keep the attribution lines you were given.
+- Every commit message starts with its BL card ID ("BL-54:", "BL-57:", ...). Keep the attribution lines you were given.
 - Local identity: user.name "Claude", user.email "noreply@anthropic.com", commit times in UTC (+0000).
 - On a 403, report the exact error and stop.
 
@@ -49,3 +49,4 @@ This repo is PUBLIC. Everything in it, data included, is world-readable.
 - First-days check (chat, 2026-12-07, at c4bca5e): 67 of 68 hourly runs (2026-12-05 16Z missing, cause unverified); all 20,491 due marks within 2 h, each with a quote_status; 0 pool_gone and 0 fetch_error rows, so 0 single-pool calls; no change to that path.
 - Checks 6 and 7 of the spec count from go-live, about 2026-12-18.
 - The outcome backfill is decided at the 2026-12-18 revisit with BL-55 (DECISIONS 2026-12-07). Nothing else runs without the owner's go.
+- BL-57 (2026-12-10): a missing buys or sells count in the trade window gives `tx_missing` (done, no retry), not no_trade. Mark rows observed before the BL-57 commit keep the old label; relabel from raw tx_h1/tx_h6/tx_h24 (DECISIONS 2026-12-10).

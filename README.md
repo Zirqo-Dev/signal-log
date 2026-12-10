@@ -28,9 +28,9 @@ evidence for that test, read through this repo and nowhere else.
 - **Evidence.** Only rows from after go-live, and only for a test registered
   before them.
 
-`golive.json` is written once by the first live ingest
-(`ingest.py --live`). It does not exist yet: every entry here is practice
-data.
+`golive.json` was written once by the first live ingest
+(`ingest.py --live`): go-live is 2026-12-04 19:25:27Z (bot commit f5b080e).
+Every entry before that is practice data.
 
 ### ledger_hashes.txt
 
@@ -59,10 +59,10 @@ scripts/outcomes.py       m0, marks and paths from keyless GeckoTerminal
 tests/                    unittest, synthetic fixtures, no network
 entries/base/YYYY-MM-DD.jsonl.gz   entry rows by first-sighting run day (UTC)
 entries/base/processed.txt         run files already ingested
-outcomes/base/YYYY-MM-DD.jsonl.gz  m0 and mark rows, by observed day (none yet)
-paths/base/YYYY-MM-DD.jsonl.gz     candle paths, by observed day (none yet)
+outcomes/base/YYYY-MM-DD.jsonl.gz  m0 and mark rows, by observed day
+paths/base/YYYY-MM-DD.jsonl.gz     candle paths, by observed day
 embargo.json              the embargoed sighting days
-golive.json               written by the first live ingest (not yet)
+golive.json               written by the first live ingest (2026-12-04 19:25:27Z)
 ledger_hashes.txt         sha256 of private test-ledger entries
 .github/workflows/ingest.yml   workflow_dispatch only
 ```
@@ -103,9 +103,13 @@ compares rows, not bytes.
 Never written into entry rows. Marks at +1 h, +6 h, +24 h, +3 d, +7 d and
 +14 d after knowable_ts, plus m0 at ingest, via the multi-pool endpoint
 (30 pools a call). Each mark row: `due_ts`, `observed_ts`, `quote_status`
-(ok / no_trade / fetch_error / pool_gone), `trade_window_h`, `price_usd` (base) and
+(ok / no_trade / tx_missing / fetch_error / pool_gone), `trade_window_h`, `price_usd` (base) and
 `quote_token_price_usd` (quote) from the same reply, reserve,
-volume and trade counts. Paths for new_hash + late_list: 5-minute candles at
+volume and trade counts. no_trade only when buys and sells in the trade
+window are both present and 0; tx_missing when either is absent or null (the
+count is unknown; the mark is done, not retried). Rows observed before BL-57
+read a missing count as 0: relabel from `tx_h1` / `tx_h6` / `tx_h24`, not from
+`quote_status` (docs/DECISIONS.md). Paths for new_hash + late_list: 5-minute candles at
 +3 d, hourly candles at +7 d and +14 d, each with its own status. Keyless
 `https://api.geckoterminal.com/api/v2`, 5 calls a minute, back-off on 429.
 Only signals from go-live on, unless the owner gives a separate go for a
